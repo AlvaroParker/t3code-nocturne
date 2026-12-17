@@ -6,6 +6,7 @@ import type { MessageResolver } from "~/i18n/messages";
 
 import { useActiveProjectTarget, type ActiveProjectTarget } from "~/hooks/useActiveProjectTarget";
 import { useTheme } from "~/hooks/useTheme";
+import { handlePickerNavigation } from "~/nocturneShortcuts";
 import { useRightPanelStore } from "~/rightPanelStore";
 import { primaryServerKeybindingsAtom } from "~/state/server";
 
@@ -136,7 +137,7 @@ function OpenProjectFilePicker(props: ProjectFilePickerProps & { target: ActiveP
       autoHighlight="always"
       escapeLabel={gt({ context: "button, leaves the file picker" })`Back`}
       footerActionLabel={gt`Open file`}
-      inputProps={{ placeholder: gt`Search files…` }}
+      inputProps={{ placeholder: gt`Search files…`, onKeyDownCapture: handlePickerNavigation }}
       mode="none"
       items={items.map((item) => item.value)}
       onItemHighlighted={(value) => {

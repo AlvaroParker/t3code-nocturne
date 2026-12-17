@@ -24,7 +24,7 @@ import { useStableCallback } from "~/hooks/useStableCallback";
 import { shortcutLabelForCommand } from "~/keybindings";
 import { isTerminalFocused } from "~/lib/terminalFocus";
 import { isModelPickerOpen } from "~/modelPickerVisibility";
-import { projectShortcutAvailable } from "~/nocturneShortcuts";
+import { handlePickerNavigation, projectShortcutAvailable } from "~/nocturneShortcuts";
 import { registerCommands } from "~/shortcuts/dispatcher";
 import type { SidebarProjectSnapshot } from "~/sidebarProjectGrouping";
 import { textDirection } from "~/textDirection";
@@ -355,28 +355,10 @@ export function SidebarProjectScopeMenu({
           aria-label={gt`Search projects`}
           placeholder={gt`Search projects...`}
           value={menuState.query}
+          onKeyDownCapture={handlePickerNavigation}
           onKeyDown={(event) => {
             if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) {
               return;
-            }
-            if (event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
-              const key = event.key.toLowerCase();
-              if (key === "n" || key === "p") {
-                event.preventDefault();
-                event.stopPropagation();
-                // Base UI owns the active option, including rows outside the virtual viewport.
-                const arrow = key === "n" ? "ArrowDown" : "ArrowUp";
-                event.currentTarget.dispatchEvent(
-                  new KeyboardEvent("keydown", {
-                    key: arrow,
-                    code: arrow,
-                    bubbles: true,
-                    cancelable: true,
-                    repeat: event.repeat,
-                  }),
-                );
-                return;
-              }
             }
             const scopeKey = combobox.getHighlightedKey();
             const project = scopeKey ? projectGroupByScopeKey.get(scopeKey) : null;

@@ -293,6 +293,7 @@ import { openUseInAnotherApp } from "./mcp/useInAnotherAppDialogStore";
 import { ProjectContentSearchDialog } from "./search/ProjectContentSearchDialog";
 import { primaryServerKeybindingsAtom } from "../state/server";
 import { resolveShortcutCommand, threadJumpIndexFromCommand } from "../keybindings";
+import { handlePickerNavigation } from "../nocturneShortcuts";
 import { CommandDialog, CommandDialogPopup, CommandFooterAction } from "./ui/command";
 import { Button } from "./ui/button";
 import { stackedThreadToast, toastManager } from "./ui/toast";
@@ -3664,6 +3665,7 @@ function OpenCommandPaletteDialog(props: {
           : isBrowsing
             ? { startAddon: workspaceFolder === null ? <FolderPlusIcon /> : <FolderIcon /> }
             : {}),
+        onKeyDownCapture: handlePickerNavigation,
         onKeyDown: handleKeyDown,
       }}
       mode="none"

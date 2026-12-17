@@ -4,10 +4,14 @@ An unofficial personal frontend fork based on [T3 Code](https://github.com/pingd
 It is independent of T3 Tools, Inc., which does not maintain or endorse it.
 
 The sidebar shows the selected projects above thread search. Press **Ctrl+O** to
-open the picker and type to filter. **Ctrl+N** and **Ctrl+P** move to the next
-and previous results while the picker has focus. **Enter** selects. **Shift+Enter**
-toggles an additional project. Choose **All projects** to clear the filter.
+open the picker and type to filter. **Shift+Enter** toggles an additional
+project. Choose **All projects** to clear the filter.
 **Esc** or **Ctrl+O** closes the picker. The current conversation stays open.
+
+In the project picker, command palette (**Ctrl+K**) and file picker (**Ctrl+P**),
+press **Ctrl+N** for the next result or **Ctrl+P** for the previous one.
+**Enter** selects the highlighted result. These shortcuts apply while the
+search field has focus.
 
 On Linux the frontend moves the default preferred editor shortcut to
 **Ctrl+Alt+O**. A conflicting custom binding takes precedence. The server's

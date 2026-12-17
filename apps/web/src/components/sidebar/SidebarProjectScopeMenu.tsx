@@ -359,6 +359,25 @@ export function SidebarProjectScopeMenu({
             if (event.defaultPrevented || event.nativeEvent.isComposing || event.keyCode === 229) {
               return;
             }
+            if (event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
+              const key = event.key.toLowerCase();
+              if (key === "n" || key === "p") {
+                event.preventDefault();
+                event.stopPropagation();
+                // Base UI owns the active option, including rows outside the virtual viewport.
+                const arrow = key === "n" ? "ArrowDown" : "ArrowUp";
+                event.currentTarget.dispatchEvent(
+                  new KeyboardEvent("keydown", {
+                    key: arrow,
+                    code: arrow,
+                    bubbles: true,
+                    cancelable: true,
+                    repeat: event.repeat,
+                  }),
+                );
+                return;
+              }
+            }
             const scopeKey = combobox.getHighlightedKey();
             const project = scopeKey ? projectGroupByScopeKey.get(scopeKey) : null;
             // The thread pin shortcut pins the highlighted project here.

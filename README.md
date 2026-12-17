@@ -4,7 +4,8 @@ An unofficial personal frontend fork based on [T3 Code](https://github.com/pingd
 It is independent of T3 Tools, Inc., which does not maintain or endorse it.
 
 The sidebar shows the selected projects above thread search. Press **Ctrl+O** to
-open the picker, type to filter and press **Enter** to select. **Shift+Enter**
+open the picker and type to filter. **Ctrl+N** and **Ctrl+P** move to the next
+and previous results while the picker has focus. **Enter** selects. **Shift+Enter**
 toggles an additional project. Choose **All projects** to clear the filter.
 **Esc** or **Ctrl+O** closes the picker. The current conversation stays open.
 

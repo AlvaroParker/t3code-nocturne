@@ -437,20 +437,22 @@ describe("sidebar render isolation", () => {
 
     // Search stays isolated from thread rows, commits via Enter, and deep reopen skips row 0..5.
     const beforeSearch = rowRenders();
-    await userEvent.type(searchInput, "project-095");
-    await expect.element(page.getByText("project-095")).toBeVisible();
+    await userEvent.type(searchInput, "project-09");
+    await userEvent.keyboard("{Control>}nnp{/Control}");
+    await expect.element(searchInput).toHaveFocus();
+    await expect.element(searchInput).toHaveValue("project-09");
     expect(rowRenders() - beforeSearch, "searching projects re-rendered thread rows").toBe(0);
     await userEvent.keyboard("{Enter}");
     await expect.element(searchInput).not.toBeInTheDocument();
     await expect.element(searchThreads).toHaveFocus();
     expect(useUiStateStore.getState().sidebarProjectScopeKeys).toEqual([
-      "local:/projects/project-095",
+      "local:/projects/project-091",
     ]);
 
     vi.mocked(projectFaviconUrlAtom).mockClear();
-    await userEvent.click(screen.getByRole("combobox", { name: "Projects: project-095" }));
+    await userEvent.click(screen.getByRole("combobox", { name: "Projects: project-091" }));
     const reopenedSearch = page.getByPlaceholder("Search projects...");
-    const selectedOption = page.getByRole("option", { name: /project-095/ });
+    const selectedOption = page.getByRole("option", { name: /project-091/ });
     await expect.element(selectedOption).toBeVisible();
     await vi.waitFor(() => expect(requestedMenuProjectCwds().size).toBeGreaterThan(0));
     expect(requestedMenuProjectCwds().has("/projects/project-002")).toBe(false);
@@ -463,8 +465,8 @@ describe("sidebar render isolation", () => {
     await userEvent.keyboard("{ArrowDown}{Shift>}{Enter}{/Shift}");
     await vi.waitFor(() =>
       expect(useUiStateStore.getState().sidebarProjectScopeKeys).toEqual([
-        "local:/projects/project-095",
-        "local:/projects/project-096",
+        "local:/projects/project-091",
+        "local:/projects/project-092",
       ]),
     );
     await expect.element(reopenedSearch).toBeVisible();

@@ -373,9 +373,11 @@ describe("sidebar render isolation", () => {
 
     const rowRenders = () => vi.mocked(SortableThreadRow).mock.calls.length;
     const beforeOpen = rowRenders();
-    await userEvent.click(screen.getByRole("combobox", { name: "Projects", exact: true }));
+    const searchThreads = screen.getByRole("combobox", { name: "Search threads" });
+    await userEvent.click(searchThreads);
+    await userEvent.keyboard("{Control>}o{/Control}");
     const searchInput = page.getByPlaceholder("Search projects...");
-    await expect.element(searchInput).toBeVisible();
+    await expect.element(searchInput).toHaveFocus();
 
     await vi.waitFor(() => {
       const items = document.querySelectorAll('[data-slot="combobox-item"]');
@@ -440,6 +442,7 @@ describe("sidebar render isolation", () => {
     expect(rowRenders() - beforeSearch, "searching projects re-rendered thread rows").toBe(0);
     await userEvent.keyboard("{Enter}");
     await expect.element(searchInput).not.toBeInTheDocument();
+    await expect.element(searchThreads).toHaveFocus();
     expect(useUiStateStore.getState().sidebarProjectScopeKeys).toEqual([
       "local:/projects/project-095",
     ]);
@@ -447,14 +450,15 @@ describe("sidebar render isolation", () => {
     vi.mocked(projectFaviconUrlAtom).mockClear();
     await userEvent.click(screen.getByRole("combobox", { name: "Projects: project-095" }));
     const reopenedSearch = page.getByPlaceholder("Search projects...");
-    await expect.element(page.getByText("project-095")).toBeVisible();
+    const selectedOption = page.getByRole("option", { name: /project-095/ });
+    await expect.element(selectedOption).toBeVisible();
     await vi.waitFor(() => expect(requestedMenuProjectCwds().size).toBeGreaterThan(0));
     expect(requestedMenuProjectCwds().has("/projects/project-002")).toBe(false);
 
     await userEvent.type(reopenedSearch, "project-001");
     await expect.element(page.getByText("project-001")).toBeVisible();
     await userEvent.clear(reopenedSearch);
-    await expect.element(page.getByText("project-095")).toBeVisible();
+    await expect.element(selectedOption).toBeVisible();
 
     await userEvent.keyboard("{ArrowDown}{Shift>}{Enter}{/Shift}");
     await vi.waitFor(() =>
@@ -464,6 +468,8 @@ describe("sidebar render isolation", () => {
       ]),
     );
     await expect.element(reopenedSearch).toBeVisible();
+    await userEvent.keyboard("{Control>}o{/Control}");
+    await expect.element(reopenedSearch).not.toBeInTheDocument();
   });
 
   it("only re-renders affected thread rows when switching threads", async () => {

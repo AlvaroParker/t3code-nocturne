@@ -23,6 +23,7 @@ import { AsyncResult, Atom } from "effect/reactivity";
 
 import { isConnectedWithConfig } from "../components/settings/scopedSettings";
 import { environmentCatalog } from "../connection/catalog";
+import { nocturneShortcuts } from "../nocturneShortcuts";
 import {
   connectionAtomRuntime,
   WEB_SERVER_CONFIG_SUBSCRIPTION_OPTIONS,
@@ -175,12 +176,15 @@ const environmentConnectionsAtom = Atom.make((get) => {
   return environments;
 });
 
-export const primaryServerKeybindingsAtom = createShortcutKeybindingsAtom({
+const serverShortcuts = createShortcutKeybindingsAtom({
   primaryEnvironmentIdAtom,
   localEnvironmentIdAtom,
   primaryConfigAtom: primaryServerConfigAtom,
   environmentsAtom: environmentConnectionsAtom,
-}).pipe(Atom.withLabel("web-primary-server-keybindings"));
+});
+export const primaryServerKeybindingsAtom = Atom.make((get) =>
+  nocturneShortcuts(get(serverShortcuts)),
+).pipe(Atom.withLabel("web-primary-server-keybindings"));
 
 const EMPTY_ENVIRONMENT_THEMES: ReadonlyArray<EnvironmentTheme> = [];
 

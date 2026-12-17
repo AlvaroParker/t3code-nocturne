@@ -6,19 +6,26 @@ import type {
   ResolvedKeybindingsConfig,
 } from "@t3tools/contracts";
 import { T, useGT } from "gt-react";
-import { CheckIcon, FolderIcon, FolderPlusIcon, SettingsIcon } from "lucide-react";
+import { CheckIcon, ChevronDownIcon, FolderIcon, FolderPlusIcon, SettingsIcon } from "lucide-react";
 import {
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
+  useEffect,
   useReducer,
   useRef,
   useState,
 } from "react";
 
+import { isCommandPaletteOpen } from "~/commandPaletteBus";
 import { useOrderWhileOpen } from "~/hooks/useOrderWhileOpen";
 import { useProjectPin } from "~/hooks/useProjectGroupUpdate";
+import { useStableCallback } from "~/hooks/useStableCallback";
 import { shortcutLabelForCommand } from "~/keybindings";
+import { isTerminalFocused } from "~/lib/terminalFocus";
+import { isModelPickerOpen } from "~/modelPickerVisibility";
+import { projectShortcutAvailable } from "~/nocturneShortcuts";
+import { registerCommands } from "~/shortcuts/dispatcher";
 import type { SidebarProjectSnapshot } from "~/sidebarProjectGrouping";
 import { textDirection } from "~/textDirection";
 import { ProjectRowActions } from "../ProjectComboboxRow";
@@ -36,8 +43,10 @@ import {
   ComboboxSearchInput,
   ComboboxTrigger,
 } from "../ui/combobox";
+import { Kbd } from "../ui/kbd";
+import { closeOpenPopups } from "../ui/open-popups";
+import { SidebarMenuButton, useSidebar } from "../ui/sidebar";
 import { TooltipScrollDismissArea } from "../ui/tooltip";
-import { SidebarHeaderIconButton } from "./SidebarThreadHeader";
 
 const ALL_PROJECTS_SCOPE_VALUE = "all";
 
@@ -107,6 +116,54 @@ export function SidebarProjectScopeMenu({
   const combobox = useVirtualizedCombobox();
   // Safari may click after Ctrl+click opens settings; suppress that selection until the picker reopens.
   const suppressNextScopeChangeRef = useRef(false);
+  const { isMobile, setOpen, setOpenMobile } = useSidebar();
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const shortcutEnabled = projectShortcutAvailable(keybindings);
+  const changeOpen = (open: boolean) => {
+    if (open) {
+      suppressNextScopeChangeRef.current = false;
+      setPopupMounted(true);
+    } else {
+      combobox.clearHighlight();
+    }
+    dispatchMenu({ type: "open-changed", open });
+  };
+  const toggleFromKeyboard = useStableCallback((event: KeyboardEvent) => {
+    if (
+      !event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.key.toLowerCase() !== "o" ||
+      event.isComposing ||
+      event.keyCode === 229 ||
+      isTerminalFocused() ||
+      isCommandPaletteOpen() ||
+      isModelPickerOpen() ||
+      (!menuState.open &&
+        event.target instanceof Element &&
+        event.target.closest('[role="alertdialog"], [role="dialog"]:not([data-mobile="true"])'))
+    )
+      return false;
+
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.repeat) return;
+    if (!menuState.open) {
+      closeOpenPopups();
+      const active = document.activeElement;
+      returnFocus.current =
+        !isMobile && active instanceof HTMLElement && active !== document.body ? active : null;
+      if (isMobile) setOpenMobile(true);
+      else setOpen(true);
+    }
+    changeOpen(!menuState.open);
+  });
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- register only while a project picker is mounted
+  useEffect(() => {
+    if (!shortcutEnabled) return;
+    return registerCommands({}, { capture: true, onKeyDown: toggleFromKeyboard });
+  }, [shortcutEnabled, toggleFromKeyboard]);
 
   // Keeping string keys available while closed lets Base UI track selectedIndex before open
   // without allocating row maps or search sets.
@@ -194,6 +251,8 @@ export function SidebarProjectScopeMenu({
     scopeGroups,
   };
 
+  const names = scopedProjectGroups.map((project) => project.displayName).join(", ");
+  const label = names ? gt`Projects: ${{ projects: names }}` : gt`Projects`;
   return (
     <Combobox
       items={orderedKeys}
@@ -204,12 +263,8 @@ export function SidebarProjectScopeMenu({
       open={menuState.open}
       onOpenChange={(open, eventDetails) => {
         if (eventDetails.isCanceled) return;
-        if (open) {
-          suppressNextScopeChangeRef.current = false;
-          setPopupMounted(true);
-        }
-        if (!open) combobox.clearHighlight();
-        dispatchMenu({ type: "open-changed", open });
+        if (open) returnFocus.current = null;
+        changeOpen(open);
       }}
       onOpenChangeComplete={(open) => {
         if (!open) setPopupMounted(false);
@@ -240,14 +295,11 @@ export function SidebarProjectScopeMenu({
     >
       <ComboboxTrigger
         render={
-          <SidebarHeaderIconButton
-            label={
-              scopedProjectGroups.length > 0
-                ? gt`Projects: ${{
-                    projects: scopedProjectGroups.map((project) => project.displayName).join(", "),
-                  }}`
-                : gt`Projects`
-            }
+          <SidebarMenuButton
+            aria-label={label}
+            title={label}
+            aria-keyshortcuts={shortcutEnabled ? "Control+O" : undefined}
+            isActive={scopedProjectGroups.length > 0}
           />
         }
       >
@@ -282,13 +334,21 @@ export function SidebarProjectScopeMenu({
         ) : (
           <FolderIcon className="size-4" />
         )}
+        <span className="min-w-0 flex-1 truncate" dir={textDirection(names) ?? "auto"}>
+          {names || gt`All projects`}
+        </span>
+        {shortcutEnabled && !isMobile ? <Kbd>Ctrl+O</Kbd> : null}
+        <ChevronDownIcon aria-hidden className="size-3.5" />
       </ComboboxTrigger>
       {/* Refocusing the trigger after a pointer close shows its focus ring and opens its tooltip. */}
       <ComboboxPopup
         align="start"
         collisionAvoidance={{ side: "flip", align: "shift" }}
-        className="w-[min(18rem,var(--available-width))] overflow-hidden"
-        finalFocus={(closeType) => closeType === "keyboard"}
+        className="w-(--anchor-width) overflow-hidden"
+        finalFocus={(closeType) => {
+          if (closeType === "mouse" || closeType === "touch" || closeType === "pen") return false;
+          return returnFocus.current?.isConnected ? returnFocus.current : true;
+        }}
         render={<TooltipScrollDismissArea holdPositionOnExit />}
       >
         <ComboboxSearchInput

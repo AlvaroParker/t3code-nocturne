@@ -4,6 +4,7 @@ import { AsyncResult } from "effect/reactivity";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { act, render as renderUi } from "../../../test/render";
+import { nocturneShortcuts } from "../../nocturneShortcuts";
 import type { RemoteOpenState } from "../../remoteOpen";
 
 const state = vi.hoisted(() => ({
@@ -105,7 +106,7 @@ async function setup() {
       const node = (
         <OpenInPicker
           environmentId={selected}
-          keybindings={DEFAULT_RESOLVED_KEYBINDINGS}
+          keybindings={nocturneShortcuts(DEFAULT_RESOLVED_KEYBINDINGS)}
           availableEditors={availableEditors}
           openInCwd={openInCwd}
           fileManagerAction={fileManagerAction}
@@ -133,6 +134,7 @@ async function setup() {
   async function pressOpenFavorite(mac = false) {
     const event = new KeyboardEvent("keydown", {
       key: "o",
+      altKey: !mac,
       ctrlKey: !mac,
       metaKey: mac,
       bubbles: true,
@@ -146,7 +148,7 @@ async function setup() {
     useOpenFavoriteEditorShortcut({
       enabled: true,
       environmentId: selected,
-      keybindings: DEFAULT_RESOLVED_KEYBINDINGS,
+      keybindings: nocturneShortcuts(DEFAULT_RESOLVED_KEYBINDINGS),
       availableEditors: editors,
       openInCwd,
     });

@@ -1,10 +1,35 @@
-<p align="center">
-  <a href="https://t3.codes">
-    <img src="./assets/prod/t3-black-web-icon-192x192.png" width="80" height="80" alt="T3 Code logo" />
-  </a>
-</p>
+# Nocturne
 
-<h1 align="center">T3 Code</h1>
+An unofficial personal frontend fork based on [T3 Code](https://github.com/pingdotgg/t3code).
+It is independent of T3 Tools, Inc., which does not maintain or endorse it.
+
+The sidebar shows the selected projects above thread search. Press **Ctrl+O** to
+open the picker, type to filter and press **Enter** to select. **Shift+Enter**
+toggles an additional project. Choose **All projects** to clear the filter.
+**Esc** or **Ctrl+O** closes the picker. The current conversation stays open.
+
+On Linux the frontend moves the default preferred editor shortcut to
+**Ctrl+Alt+O**. A conflicting custom binding takes precedence. The server's
+keybindings stay unchanged.
+
+## Run locally
+
+Use the `nocturne` branch with desktop version `0.1.17-nightly.20261215.6275`.
+From the repository root, with [Vite+](./docs/operations/00_development.md) available, run
+
+```sh
+vp i --frozen-lockfile
+cd apps/web
+APP_VERSION=0.1.17-nightly.20261215.6275 VITE_RELEASE_CHANNEL=nightly vp build
+```
+
+Save unsent work. A custom frontend can access conversations and run commands,
+so only load code you trust. In the desktop app, select **View → Use Custom
+Frontend…** and choose the resulting `apps/web/dist` directory. On Linux, press
+**Alt** to show the menu. **View → Restore Bundled Frontend** switches back.
+See the [custom frontend guide](./docs/user/custom-frontends.md) for updates.
+
+## Upstream project
 
 <p align="center">The open-source control plane for coding agents.</p>
 

@@ -47,6 +47,7 @@ import {
 import { isElectron } from "../../env";
 import { useOpenInPreferredEditor } from "../../editorPreferences";
 import { formatShortcutKeyParts, formatShortcutLabel } from "../../keybindings";
+import { nocturneShortcuts } from "../../nocturneShortcuts";
 import { cn } from "../../lib/utils";
 import { serverEnvironment } from "../../state/server";
 import { useSettingsScope } from "./SettingsScopeContext";
@@ -1513,6 +1514,7 @@ function useKeybindingCatalog() {
   const m = useMessages();
   const merged = mergeWithDefaultKeybindings(serverKeybindings ?? []);
   return {
+    editorRemapped: nocturneShortcuts(merged) !== merged,
     commandOptions: buildKeybindingCommandOptions(merged, m),
     allRows: buildKeybindingRows(merged, navigator.platform, sendShortcut, m),
   };
@@ -1555,7 +1557,7 @@ export function KeybindingsSettingsPanel() {
     if (searchTargetId.startsWith("keybinding-")) setQuery("");
   }
   const whenVariables = buildWhenVariableOptions();
-  const { commandOptions, allRows } = useKeybindingCatalog();
+  const { commandOptions, allRows, editorRemapped } = useKeybindingCatalog();
   const rows = filterKeybindingRows(allRows, query, m);
   const groups = groupKeybindingRows(rows);
   // Building every row takes a long frame, so the page opens at once and the list fills in
@@ -1736,6 +1738,14 @@ export function KeybindingsSettingsPanel() {
         </div>
       </SettingsSection>
 
+      {editorRemapped ? (
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          {/* oxlint-disable-next-line t3code/no-untranslated-copy -- frontend name */}
+          <strong>{"Nocturne"}</strong>
+          <Kbd>Ctrl+O</Kbd> {gt`Projects`}
+          <Kbd>Ctrl+Alt+O</Kbd> {commandLabel("editor.openFavorite", m)}
+        </div>
+      ) : null}
       {!canWriteSettings ? (
         <p className="text-xs text-muted-foreground">
           {connectedEnvironments.length === 0
